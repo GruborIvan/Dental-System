@@ -11,12 +11,17 @@ namespace Ordinacija.Features.Patients
     {
         private readonly IPatientService _patientService;
         private string _searchText = string.Empty;
+        private string _appliedSearch = string.Empty;
+        private bool _hasLoaded;
 
-        public ObservableCollection<Patient> Patients { get; set; } = new();
         public ObservableCollection<Patient> FilteredPatients { get; set; } = new();
 
         public ICommand LoadPatientsCommand { get; }
+        public ICommand SearchCommand { get; }
 
+        /// <summary>
+        /// What the user typed. Nothing happens until Enter or "Pretraži".
+        /// </summary>
         public string SearchText
         {
             get => _searchText;
@@ -24,53 +29,46 @@ namespace Ordinacija.Features.Patients
             {
                 _searchText = value;
                 OnPropertyChanged();
-                FilterPatients();
             }
         }
+
+        public bool HasNoResults => _hasLoaded && FilteredPatients.Count == 0;
 
         public PatientViewModel(IPatientService patientService)
         {
             _patientService = patientService;
             LoadPatientsCommand = new RelayCommand(LoadPatients);
+            SearchCommand = new RelayCommand(Search);
             ErrorHandler.ObserveErrors(LoadPatients());
         }
 
+        /// <summary>
+        /// Runs the search that is currently shown again (used after a patient is added or edited).
+        /// </summary>
         public async Task LoadPatients()
         {
-            var patients = await _patientService.GetAllPatients();
-            FilteredPatients.Clear();
-            Patients.Clear();
-            foreach (var patient in patients)
-            {
-                Patients.Add(patient);
-                FilteredPatients.Add(patient);
-            }
+            await Load(_appliedSearch);
         }
 
-        private void FilterPatients()
+        private async Task Search()
         {
-            if (string.IsNullOrWhiteSpace(SearchText))
-            {
-                FilteredPatients.Clear();
-                foreach (var patient in Patients)
-                {
-                    FilteredPatients.Add(patient);
-                }
-            }
-            else
-            {
-                var lowerSearch = SearchText.ToLower();
+            await Load(SearchText);
+        }
 
-                var filtered = Patients.Where(p =>
-                    p.FirstName.ToLower().Contains(lowerSearch) ||
-                    p.LastName.ToLower().Contains(lowerSearch)).ToList();
+        private async Task Load(string search)
+        {
+            // If the read fails the exception goes to the caller and the list on screen stays as it was.
+            var patients = await _patientService.SearchPatients(search);
 
-                FilteredPatients.Clear();
-                foreach (var patient in filtered)
-                {
-                    FilteredPatients.Add(patient);
-                }
+            _appliedSearch = search;
+            FilteredPatients.Clear();
+            foreach (var patient in patients)
+            {
+                FilteredPatients.Add(patient);
             }
+
+            _hasLoaded = true;
+            OnPropertyChanged(nameof(HasNoResults));
         }
     }
 }

@@ -6,6 +6,9 @@
         mc:Ignorable="d" 
         Title="Pregled pacijenata"
         WindowState="Maximized" MinHeight="600" MinWidth="1000">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
 
     <Grid Margin="20">
         <Grid.RowDefinitions>
@@ -63,7 +66,11 @@
                              BorderThickness="0"
                              VerticalContentAlignment="Center"
                              Height="50"
-                             Width="500"/>
+                             Width="500">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Return" Command="{Binding SearchCommand}"/>
+                        </TextBox.InputBindings>
+                    </TextBox>
 
                     <!-- Built-in Search Icon -->
                     <TextBlock Text="&#xE721;" 
@@ -76,9 +83,9 @@
                 </Grid>
             </Border>
 
-            <!-- NOVO Dugme: Osveži prikaz pacijenata (stil kao 'Pregled doktora') -->
+            <!-- "Pretraži": reads the patients from the database again and applies the typed search -->
             <Button Padding="12,6"
-                    Name="OsveziPrikazButton"
+                    Name="SearchButton"
                     Background="#28A745"
                     Foreground="White"
                     FontWeight="Bold"
@@ -86,16 +93,16 @@
                     BorderBrush="Transparent"
                     Cursor="Hand"
                     Height="50"
-                    Click="OsveziPrikazButton_Click"
+                    Width="160"
+                    Command="{Binding SearchCommand}"
                     Grid.Column="4">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <!-- Ikonica refresh (strelice u krug) -->
-                    <TextBlock Text="&#xE72C;"
+                    <TextBlock Text="&#xE721;"
                                FontFamily="Segoe MDL2 Assets"
                                FontSize="22"
                                Margin="0,0,8,0"
                                VerticalAlignment="Center"/>
-                    <TextBlock Text="Osveži prikaz pacijenata" VerticalAlignment="Center"/>
+                    <TextBlock Text="Pretraži" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
 
@@ -123,6 +130,14 @@
                 BorderThickness="1"
                 Grid.Row="1">
 
+            <Grid>
+            <TextBlock Text="Nema rezultata"
+                       Visibility="{Binding HasNoResults, Converter={StaticResource BoolToVis}}"
+                       FontSize="22"
+                       Foreground="#6B7280"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Top"
+                       Margin="0 60 0 0"/>
             <ListView x:Name="PatientsListView" 
                       SelectionMode="Single"
                       ItemsSource="{Binding FilteredPatients}" 
@@ -278,6 +293,7 @@
                     </GridView>
                 </ListView.View>
             </ListView>
+            </Grid>
         </Border>
     </Grid>
 </Window>
