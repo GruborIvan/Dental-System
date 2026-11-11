@@ -22,6 +22,7 @@ namespace Ordinacija.Features.Doctors
         private const string _editDoctorTitle = "Izmena podataka o doktoru";
         private const string _addDoctorTitle = "Dodavanje novog doktora";
         private bool _isEditMode;
+        private string _baseline = string.Empty;
 
         public AddNewDoctorView(
             IDoctorService doctorService,
@@ -35,7 +36,8 @@ namespace Ordinacija.Features.Doctors
 
             DoctorsView = doctorsView;
 
-            CurrentDoctor = doctor ?? new Doctor();
+            // Work on a copy, so cancelling does not leave edited values in the list.
+            CurrentDoctor = doctor?.Clone() ?? new Doctor();
 
             if (doctor != null)
                 PreFillDateOfBirth(doctor.DateOfBirth);
@@ -46,6 +48,17 @@ namespace Ordinacija.Features.Doctors
             TitleText = pageTitle;
 
             DataContext = this;
+
+            _baseline = CurrentSnapshot();
+        }
+
+        private string CurrentSnapshot() =>
+            ChangeDetection.ForDoctor(CurrentDoctor, DayTextBox.Text, MonthTextBox.Text, YearTextBox.Text);
+
+        private bool HasUnsavedChanges()
+        {
+            InputHelper.CommitFocusedInput();
+            return ChangeDetection.HasChanged(_baseline, CurrentSnapshot());
         }
 
         private async void ConfirmButton_Click(object sender, RoutedEventArgs e)
@@ -82,6 +95,13 @@ namespace Ordinacija.Features.Doctors
 
         private void PonistiButton_Click(object sender, RoutedEventArgs e)
         {
+            // Nothing changed means nothing to ask about.
+            if (!HasUnsavedChanges())
+            {
+                this.Close();
+                return;
+            }
+
             var result = MessageBox.Show(
                 "Da li ste sigurni da želite da zatvorite stranicu? Imate nesačuvane izmene.",
                 "Confirm Exit",

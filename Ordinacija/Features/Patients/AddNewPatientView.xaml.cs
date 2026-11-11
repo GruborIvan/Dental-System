@@ -23,6 +23,7 @@ namespace Ordinacija.Features.Patients
 
         public string TitleText { get; }
         private bool _isEditMode;
+        private string _baseline = string.Empty;
 
         public AddNewPatientView(
             IPatientService patientService,
@@ -35,9 +36,10 @@ namespace Ordinacija.Features.Patients
 
             _isEditMode = patient != null;
 
-            CurrentPatient = patient ?? new Patient();
-            
-            if (patient != null) 
+            // Work on a copy, so cancelling does not leave edited values in the list.
+            CurrentPatient = patient?.Clone() ?? new Patient();
+
+            if (patient != null)
                 PreFillDateOfBirth(patient.DateOfBirth);
 
             var pageTitle = _isEditMode ? _editPatientTitle : _addNewPatientTitle;
@@ -46,6 +48,17 @@ namespace Ordinacija.Features.Patients
             TitleText = pageTitle;
 
             DataContext = this;
+
+            _baseline = CurrentSnapshot();
+        }
+
+        private string CurrentSnapshot() =>
+            ChangeDetection.ForPatient(CurrentPatient, DayTextBox.Text, MonthTextBox.Text, YearTextBox.Text);
+
+        private bool HasUnsavedChanges()
+        {
+            InputHelper.CommitFocusedInput();
+            return ChangeDetection.HasChanged(_baseline, CurrentSnapshot());
         }
 
         private async void ConfirmButton_Click(object sender, RoutedEventArgs e)
@@ -82,6 +95,13 @@ namespace Ordinacija.Features.Patients
 
         private void PonistiButton_Click(object sender, RoutedEventArgs e)
         {
+            // Editing an existing patient: nothing changed means nothing to ask about.
+            if (_isEditMode && !HasUnsavedChanges())
+            {
+                this.Close();
+                return;
+            }
+
             var result = MessageBox.Show(
                 "Da li ste sigurni da želite da zatvorite stranicu bez čuvanja izmena?",
                 "Confirm Exit",
