@@ -36,6 +36,8 @@ namespace Ordinacija.Features.MedicalReports
 
         public int CurrentReportPage => _currentIndex + 1;
         public int TotalReports => MedicalReports.Count;
+        public bool HasReports => MedicalReports.Count > 0;
+        public bool HasNoReports => !HasReports;
 
         public MedicalReportViewModel(
             Patient patient, 
@@ -69,6 +71,8 @@ namespace Ordinacija.Features.MedicalReports
             OnPropertyChanged(nameof(MedicalReports));
             OnPropertyChanged(nameof(CurrentReportPage));
             OnPropertyChanged(nameof(TotalReports));
+            OnPropertyChanged(nameof(HasReports));
+            OnPropertyChanged(nameof(HasNoReports));
             OnPropertyChanged(nameof(CanMoveNext));
             OnPropertyChanged(nameof(CanMovePrevious));
 
@@ -119,6 +123,8 @@ namespace Ordinacija.Features.MedicalReports
         private void RefreshCommandStates()
         {
             OnPropertyChanged(nameof(MedicalReports));
+            OnPropertyChanged(nameof(HasReports));
+            OnPropertyChanged(nameof(HasNoReports));
             OnPropertyChanged(nameof(CurrentReportPage));
             OnPropertyChanged(nameof(CanMoveNext));
             OnPropertyChanged(nameof(CanMovePrevious));
