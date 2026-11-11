@@ -20,5 +20,7 @@
         public string MothersOccupation { get; set; }
 
         public string FullName => $"{FirstName} {LastName}";
+
+        public Patient Clone() => (Patient)MemberwiseClone();
     }
 }

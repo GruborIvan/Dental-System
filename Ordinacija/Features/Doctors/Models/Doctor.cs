@@ -11,5 +11,7 @@ namespace Ordinacija.Features.Doctors.Models
         public string PhoneNo { get; set; }
 
         public string FullName => $"{FirstName} {LastName}";
+
+        public Doctor Clone() => (Doctor)MemberwiseClone();
     }
 }

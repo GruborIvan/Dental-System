@@ -12,5 +12,7 @@
         public string TH { get; set; }
         public string Control { get; set; }
         public string Anamneza { get; set; }
+
+        public MedicalReport Clone() => (MedicalReport)MemberwiseClone();
     }
 }
