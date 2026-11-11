@@ -11,6 +11,7 @@ using Ordinacija.Helpers;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
 
 namespace Ordinacija.Features.MedicalReports
 {
@@ -25,12 +26,17 @@ namespace Ordinacija.Features.MedicalReports
         private readonly Patient _patient;
 
         private bool _isEditMode;
+        private string _baseline = string.Empty;
         private string _currentlySelectedDoctorId = string.Empty;
         private readonly MedicalReportsView _medicalReportsView;
 
         public MedicalReport CurrentMedicalReport { get; set; }
         public ObservableCollection<Doctor> Doctors { get; } = new();
         public string TitleText { get; }
+        public string PatientHeaderText { get; }
+        public PreviousReportsViewModel PreviousReports { get; }
+
+        private bool _isPanelOpen;
 
         private const string _editMedicalReportTitle = "Izmena podataka o nalazu";
         private const string _addNewMedicalReportTitle = "Unos novog nalaza";
@@ -46,6 +52,9 @@ namespace Ordinacija.Features.MedicalReports
         {
             InitializeComponent();
 
+            // The form cannot be minimized and left behind, it has to be closed.
+            WindowButtons.DisableMinimize(this);
+
             _medicalReportService = medicalReportService;
             _doctorService = doctorService;
             _schemaRepository = schemaRepository;
@@ -60,10 +69,21 @@ namespace Ordinacija.Features.MedicalReports
 
             this.Title = pageTitle;
             TitleText = pageTitle;
+            PatientHeaderText = _patient == null
+                ? string.Empty
+                : $"{_patient.FullName} · Datum rođenja: {_patient.DateOfBirth:dd.MM.yyyy.}";
 
-            CurrentMedicalReport = medicalReport ?? new MedicalReport { PatientId = _patient.AcSubject };
+            // Work on a copy, so cancelling does not leave edited values in the reports list.
+            CurrentMedicalReport = medicalReport?.Clone() ?? new MedicalReport { PatientId = _patient.AcSubject };
+
+            // When a report is edited, the panel leaves that report out: it is the one in the form.
+            PreviousReports = new PreviousReportsViewModel(_medicalReportService, _patient, medicalReport?.ReportId);
 
             DataContext = this;
+
+            _baseline = CurrentSnapshot();
+
+            SizeChanged += (s, e) => UpdatePanelContentWidth();
 
             Loaded += async (s, e) =>
             {
@@ -87,6 +107,108 @@ namespace Ordinacija.Features.MedicalReports
             {
                 DatumNalazaDatePicker.SelectedDate = medicalReport.DateOfReport;
             }
+
+            _baseline = CurrentSnapshot();
+        }
+
+        private string CurrentSnapshot() =>
+            ChangeDetection.ForReport(CurrentMedicalReport, DoctorComboBox.Text, DatumNalazaDatePicker.SelectedDate);
+
+        private bool HasUnsavedChanges()
+        {
+            InputHelper.CommitFocusedInput();
+            return ChangeDetection.HasChanged(_baseline, CurrentSnapshot());
+        }
+
+        // The panel takes about 36% of the window: 0.5625 star next to the form's 1 star.
+        private const double PanelStarWidth = 0.5625;
+        private int _slideVersion;
+
+        private void UpdatePanelContentWidth()
+        {
+            PanelContent.Width = Math.Max(300, ActualWidth * PanelStarWidth / (1 + PanelStarWidth));
+        }
+
+        /// <summary>
+        /// Slides the panel in from the right (or out again) with an ease-out curve, like a phone screen:
+        /// the column grows or shrinks smoothly and the form makes room.
+        /// </summary>
+        private void SlidePanel(bool open)
+        {
+            var version = ++_slideVersion;
+            var target = new GridLength(open ? PanelStarWidth : 0, GridUnitType.Star);
+
+            if (open)
+            {
+                UpdatePanelContentWidth();
+                PreviousReportsPanel.Visibility = Visibility.Visible;
+            }
+
+            var animation = new GridLengthAnimation
+            {
+                To = target,
+                Duration = TimeSpan.FromMilliseconds(open ? 420 : 320),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+
+            animation.Completed += (s, e) =>
+            {
+                // A newer slide has taken over: leave the column to it.
+                if (version != _slideVersion)
+                    return;
+
+                PanelColumn.BeginAnimation(ColumnDefinition.WidthProperty, null);
+                PanelColumn.Width = target;
+
+                if (!open)
+                    PreviousReportsPanel.Visibility = Visibility.Collapsed;
+            };
+
+            PanelColumn.BeginAnimation(ColumnDefinition.WidthProperty, animation);
+        }
+
+        private async void PreviousReportsToggle_Click(object sender, RoutedEventArgs e)
+        {
+            await SetPanelOpen(!_isPanelOpen);
+        }
+
+        private async void ClosePanel_Click(object sender, RoutedEventArgs e)
+        {
+            await SetPanelOpen(false);
+        }
+
+        private async Task SetPanelOpen(bool open)
+        {
+            _isPanelOpen = open;
+
+            PreviousReportsToggle.Content = open ? "Sakrij nalaze" : "Prethodni nalazi";
+            SlidePanel(open);
+
+            if (!open)
+                return;
+
+            try
+            {
+                await PreviousReports.LoadAsync();
+            }
+            catch (SqlException ex)
+            {
+                ErrorHandler.ShowDatabaseError(ex);
+            }
+        }
+
+        private bool ConfirmClose()
+        {
+            if (!HasUnsavedChanges())
+                return true;
+
+            var result = MessageBox.Show(
+                "Da li ste sigurni da želite da zatvorite stranicu bez čuvanja izmena?",
+                "Confirm Exit",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            return result == MessageBoxResult.Yes;
         }
 
         private async void FillUltraSoundSchema(bool isUltraSound)
@@ -97,6 +219,7 @@ namespace Ordinacija.Features.MedicalReports
                 {
                     CurrentMedicalReport = new MedicalReport();
                     Anamneza.Text = await _schemaRepository.GetTemplateSchemaByKey("UZ ABDOMENA I BUBREGA");
+                    _baseline = CurrentSnapshot();
                 }
                 catch (SqlException ex)
                 {
@@ -175,7 +298,8 @@ namespace Ordinacija.Features.MedicalReports
 
         private void CancelButton_Click(object sender, RoutedEventArgs e)
         {
-            this.Close();
+            if (ConfirmClose())
+                this.Close();
         }
 
         private void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -262,7 +386,8 @@ namespace Ordinacija.Features.MedicalReports
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
-            this.Close();
+            if (ConfirmClose())
+                this.Close();
         }
     }
 }
