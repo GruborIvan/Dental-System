@@ -20,6 +20,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The real table definitions: the repository tests build their database from this script. -->
+    <Content Include="..\Ordinacija\Scripts\create-db-tables.sql" Link="Scripts\create-db-tables.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Ordinacija\Ordinacija.csproj" />
   </ItemGroup>
 
