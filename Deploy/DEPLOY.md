@@ -30,6 +30,13 @@ The dev file is never packaged.
    these files are not in git, so a lost disk means a lost password.
 3. Visual Studio 2022 must be installed (ClickOnce needs its MSBuild to build `setup.exe`).
 
+## Before the first release that has 2000-character fields (one time)
+
+Run `alter-nalaz-text-length.sql` (in the repository root) on the **clinic** SQL Server (first on the dev server, check the
+result) **before** installing the new version. The new version accepts 2000 characters in Dijagnoza, Terapija and
+Kontrola; until the columns are widened, the database still rejects more than 500 in Dijagnoza and more than 255 in
+Terapija and Kontrola. The script can be run more than once.
+
 ## Every release
 
 1. Finish the work and **commit it** (the script refuses to publish with uncommitted changes, so a package can always be rebuilt from a commit).

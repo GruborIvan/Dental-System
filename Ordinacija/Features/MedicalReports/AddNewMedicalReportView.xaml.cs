@@ -326,6 +326,8 @@ namespace Ordinacija.Features.MedicalReports
 
         public bool ValidateMedicalReportEntry()
         {
+            InputHelper.CommitFocusedInput();
+
             string errorMessage = string.Empty;
 
             if (string.IsNullOrEmpty(CurrentMedicalReport.Anamneza))
@@ -347,9 +349,24 @@ namespace Ordinacija.Features.MedicalReports
                 "Nepotpun unos",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
+
+                return false;
             }
 
-            return errorMessage == string.Empty;
+            // Dijagnoza, Terapija and Kontrola are limited to 2000 characters (the database columns are widened by alter-nalaz-text-length.sql).
+            var tooLong = MedicalReportLimits.FindTooLongFields(CurrentMedicalReport);
+            if (tooLong.Count > 0)
+            {
+                MessageBox.Show(
+                    MedicalReportLimits.Describe(tooLong),
+                    "Predugačak unos",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return false;
+            }
+
+            return true;
         }
 
         private bool Dialog_DoYouWantToPrint()

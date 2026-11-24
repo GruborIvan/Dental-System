@@ -1,4 +1,4 @@
-﻿-- Patients and Doctors table
+-- Patients and Doctors table
 CREATE TABLE THE_SetSubj (
     acSubject CHAR(6) NOT NULL PRIMARY KEY,      -- Šifra
     acName2 VARCHAR(255) NOT NULL,               -- Prezime i ime
@@ -23,9 +23,9 @@ CREATE TABLE _css_Nalaz (
     acSubject CHAR(6) NOT NULL,               -- Šifra pacijenta (foreign key)
     adDate DATETIME NOT NULL,                     -- Datum nalaza
     acDescription TEXT,                        -- Opis nalaza
-    acDG VARCHAR(500),                        -- Dijagnoza
-    acTH VARCHAR(255),                        -- TH
-    acKontrola VARCHAR(255),                  -- Kontrola
+    acDG VARCHAR(2000),                       -- Dijagnoza
+    acTH VARCHAR(2000),                       -- TH
+    acKontrola VARCHAR(2000),                 -- Kontrola
     acLekar CHAR(6) NOT NULL,                 -- Šifra lekara (foreign key)
     Anamneza VARCHAR(MAX),    
     
