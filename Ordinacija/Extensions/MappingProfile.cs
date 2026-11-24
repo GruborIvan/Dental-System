@@ -3,6 +3,7 @@ using Ordinacija.Extensions.Resolvers;
 using Ordinacija.Features.Doctors.Models;
 using Ordinacija.Features.MedicalReports.Models;
 using Ordinacija.Features.Patients.Models;
+using Ordinacija.Helpers;
 
 namespace Ordinacija.Extensions
 {
@@ -13,7 +14,7 @@ namespace Ordinacija.Extensions
             CreateMap<PatientDbo, Patient>()
                 .ForMember(dest => dest.FirstName, opt => opt.MapFrom<FirstNameResolver<PatientDbo>>())
                 .ForMember(dest => dest.LastName, opt => opt.MapFrom<LastNameResolver<PatientDbo>>())
-                .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src => src.AdBirthDate))
+                .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src => BirthDateParser.Parse(src.AdBirthDate)))
                 .ForMember(dest => dest.PlaceOfBirth, opt => opt.MapFrom(src => src.AcFieldSA))
                 .ForMember(dest => dest.Address, opt => opt.MapFrom(src => src.AcAddress))
                 .ForMember(dest => dest.PhoneNo, opt => opt.MapFrom(src => src.AcFieldSC))
@@ -46,7 +47,7 @@ namespace Ordinacija.Extensions
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.AcSubject))
                 .ForMember(dest => dest.FirstName, opt => opt.MapFrom<FirstNameResolver<DoctorDbo>>())
                 .ForMember(dest => dest.LastName, opt => opt.MapFrom<LastNameResolver<DoctorDbo>>())
-                .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src => src.AdBirthDate))
+                .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src => BirthDateParser.Parse(src.AdBirthDate)))
                 .ForMember(dest => dest.PhoneNo, opt => opt.MapFrom(src => src.AcFieldSC));
 
             CreateMap<Doctor, DoctorDbo>()

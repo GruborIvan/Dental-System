@@ -60,7 +60,7 @@
                       BorderThickness="1"
                       ItemsSource="{Binding Doctors}"
                       DisplayMemberPath="FullName"
-                      SelectedValuePath="AcSubject"
+                      SelectedValuePath="Id"
                       SelectedValue="{Binding CurrentMedicalReport.DoctorId, Mode=TwoWay}"
                       FontSize="16"
                       SelectionChanged="ComboBox_SelectionChanged"

@@ -285,9 +285,17 @@ namespace Ordinacija.Features.MedicalReports
 
                 if (shouldPrint)
                 {
-                    var printPdfRepositor = new PdfPrintService();
-                    CurrentMedicalReport.DoctorName = DoctorComboBox.Text;
-                    printPdfRepositor.PrintMedicalReport(CurrentMedicalReport, _patient);
+                    // The report is already saved; a failed printout must say so instead of looking like a lost report.
+                    try
+                    {
+                        var printPdfRepositor = new PdfPrintService();
+                        CurrentMedicalReport.DoctorName = DoctorComboBox.Text;
+                        printPdfRepositor.PrintMedicalReport(CurrentMedicalReport, _patient);
+                    }
+                    catch (Exception ex)
+                    {
+                        ErrorHandler.ShowPrintError(ex);
+                    }
                 }
             }
             finally

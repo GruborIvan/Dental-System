@@ -58,8 +58,15 @@ namespace Ordinacija.Features.MedicalReports
                 return;
             }
 
-            var printPdfRepositor = new PdfPrintService();
-            printPdfRepositor.PrintMedicalReport(MedicalReportViewModel.CurrentMedicalReport, _patient);
+            try
+            {
+                var printPdfRepositor = new PdfPrintService();
+                printPdfRepositor.PrintMedicalReport(MedicalReportViewModel.CurrentMedicalReport, _patient);
+            }
+            catch (Exception ex)
+            {
+                Helpers.ErrorHandler.ShowPrintError(ex);
+            }
         }
 
         private void AddNewUZButton_Click(object sender, RoutedEventArgs e)

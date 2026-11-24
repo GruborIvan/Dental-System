@@ -19,6 +19,9 @@ namespace Ordinacija.Features.ReportPrint
     /// </summary>
     public partial class DocumentsManagerView : Window, INotifyPropertyChanged
     {
+        // The text as the program made it for the chosen document, to tell whether the user has changed it since.
+        private string _generatedText = string.Empty;
+
         private string _formText = string.Empty;
         public string FormText
         {
@@ -79,8 +82,6 @@ namespace Ordinacija.Features.ReportPrint
         {
             SaveButton.IsEnabled = false;
 
-            var doctorName = GetDoctorFullNameById(_currentlySelectedDoctorId);
-
             var selectedFileTypeOption = DocumentTypesComboBox.Text;
 
             if (selectedFileTypeOption.Equals(""))
@@ -89,23 +90,32 @@ namespace Ordinacija.Features.ReportPrint
                 return;
             }
 
-            switch(selectedFileTypeOption)
+            try
             {
-                case "Lekarska potvrda": 
-                    _pdfPrintService.PrintDoctorsExemption(FormText);
-                    break;
-                case "Potvrda za predskolsku ustanovu":
-                    _pdfPrintService.PrintPreSchoolApproval(FormText);
-                    break;
-                case "Preporuke za ishranu - Alergije":
-                    _pdfPrintService.PrintAlergyConfirmation(FormText);
-                    break;
-                default: 
-                    break;
-
+                switch(selectedFileTypeOption)
+                {
+                    case DocumentTexts.DoctorsExemptionType:
+                        _pdfPrintService.PrintDoctorsExemption(FormText);
+                        break;
+                    case DocumentTexts.PreSchoolType:
+                        _pdfPrintService.PrintPreSchoolApproval(FormText);
+                        break;
+                    case DocumentTexts.AllergyType:
+                        _pdfPrintService.PrintAlergyConfirmation(FormText);
+                        break;
+                    default:
+                        break;
+                }
             }
-
-            SaveButton.IsEnabled = true;
+            catch (Exception ex)
+            {
+                ErrorHandler.ShowPrintError(ex);
+            }
+            finally
+            {
+                // The button must come back even when the printout failed.
+                SaveButton.IsEnabled = true;
+            }
         }
 
         private void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -113,12 +123,20 @@ namespace Ordinacija.Features.ReportPrint
             if (sender is ComboBox comboBox && comboBox.SelectedItem is Doctor selectedDoctor)
             {
                 _currentlySelectedDoctorId = selectedDoctor.Id;
+
+                // The doctor is chosen after the document type: put the name into the text that is already
+                // there. Only when the user has not typed in it, so nothing they wrote is overwritten.
+                if (DocumentTypesComboBox.SelectedItem is string documentType && FormText == _generatedText)
+                {
+                    FormText = _generatedText = BuildText(documentType);
+                }
             }
         }
 
         private string GetDoctorFullNameById(string doctoId)
         {
-            return Doctors.Where(d => d.Id.Equals(doctoId)).FirstOrDefault()!.FullName;
+            // No doctor chosen yet (or none matches): an empty name, never an error.
+            return Doctors.FirstOrDefault(d => d.Id.Equals(doctoId))?.FullName ?? string.Empty;
         }
 
         private void ComboBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
@@ -135,9 +153,9 @@ namespace Ordinacija.Features.ReportPrint
         {
             return new List<string>()
             {
-                "Lekarska potvrda",
-                "Potvrda za predskolsku ustanovu",
-                "Preporuke za ishranu - Alergije"
+                DocumentTexts.DoctorsExemptionType,
+                DocumentTexts.PreSchoolType,
+                DocumentTexts.AllergyType
             };
         }
 
@@ -145,30 +163,14 @@ namespace Ordinacija.Features.ReportPrint
         {
             if (sender is ComboBox comboBox && comboBox.SelectedItem is string documentType)
             {
-                switch(documentType)
-                {
-                    case "Lekarska potvrda": FormText = GetDoctorsExemptionText(); break;
-                    case "Potvrda za predskolsku ustanovu": FormText = GetPreSchoolExemptionText(); break;
-                    case "Preporuke za ishranu - Alergije": FormText = GetAlergyConfirmationText(); break;
-                    default: break;
-                }
+                FormText = _generatedText = BuildText(documentType);
             }
         }
 
-        private string GetDoctorsExemptionText()
-        {
-            return string.Format(Constants.DOCTORS_EXEMPTION, _patient.FullName);
-        }
-
-        private string GetPreSchoolExemptionText()
-        {
-            return string.Format(Constants.PRE_SCHOOL_APPROVAL, _patient.FullName, _patient.DateOfBirth.ToString("dd.MM.yyyy."));
-        }
-
-        private string GetAlergyConfirmationText()
+        private string BuildText(string documentType)
         {
             var doctorName = GetDoctorFullNameById(_currentlySelectedDoctorId);
-            return string.Format(Constants.ALERGY_CONFIRMATION, _patient.FullName, doctorName);
+            return DocumentTexts.For(documentType, _patient.FullName, _patient.DateOfBirth, doctorName) ?? FormText;
         }
 
         protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)

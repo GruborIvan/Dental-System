@@ -200,6 +200,10 @@ namespace Ordinacija.Features.Patients
 
         private void PreFillDateOfBirth(DateTime dateOfBirth)
         {
+            // An unreadable date in the database stays empty, so saving asks for a real one.
+            if (dateOfBirth == BirthDateParser.Unknown)
+                return;
+
             DayTextBox.Text = dateOfBirth.Day.ToString();
             MonthTextBox.Text = dateOfBirth.Month.ToString();
             YearTextBox.Text = dateOfBirth.Year.ToString();

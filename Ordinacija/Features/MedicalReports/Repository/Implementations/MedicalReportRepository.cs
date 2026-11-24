@@ -29,7 +29,7 @@ namespace Ordinacija.Features.MedicalReports.Repository.Implementations
                 LEFT JOIN THE_SetSubj patient
                 ON report.acLekar = patient.AcSubject
                 WHERE report.acSubject = @AcSubject
-                ORDER BY adDate DESC;
+                ORDER BY adDate DESC, acNalaz DESC;
             ";
 
             var medicalReportsDbos = (await connection.QueryAsync<MedicalReportDbo>(query, new { AcSubject = patientId })).ToList();

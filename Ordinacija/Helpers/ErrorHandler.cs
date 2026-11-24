@@ -62,6 +62,29 @@ namespace Ordinacija.Helpers
                 ex);
         }
 
+        /// <summary>What to tell the user when a document could not be made or opened. Plain words, no stack trace.</summary>
+        public static string DescribePrintFailure(Exception ex) => ex switch
+        {
+            UnauthorizedAccessException =>
+                "Program nema pravo da upiše dokument u svoj folder. Obratite se podršci.",
+            System.ComponentModel.Win32Exception =>
+                "Dokument je napravljen, ali ne može da se otvori. Proverite da li je na računaru instaliran " +
+                "program za otvaranje PDF dokumenata (na primer Adobe Reader).",
+            FileNotFoundException or DirectoryNotFoundException =>
+                "Nedostaje fajl potreban za pravljenje dokumenta. Obratite se podršci.",
+            IOException =>
+                "Dokument ne može da se upiše. Proverite da nije otvoren u drugom programu, pa pokušajte ponovo.",
+            _ =>
+                "Dokument nije mogao da se napravi. Ako se greška ponavlja, obratite se podršci."
+        };
+
+        public static void ShowPrintError(Exception ex)
+        {
+            Log(ex);
+
+            Show("Štampa nije uspela", DescribePrintFailure(ex), ex);
+        }
+
         /// <summary>
         /// Awaits a task that was started without being awaited (for example from a constructor)
         /// so that a database failure is shown instead of being silently dropped.
