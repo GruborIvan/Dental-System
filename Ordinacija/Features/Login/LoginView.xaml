@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="LoginView" WindowState="Maximized" WindowStartupLocation="CenterScreen"
+        FocusManager.FocusedElement="{Binding ElementName=txtUsername}"
         Background="{DynamicResource WindowBackgroundBrush}">
     <Window.Resources>
         <!-- Background Gradient -->
@@ -82,8 +83,8 @@
                     <PasswordBox x:Name="txtPassword" Background="Transparent" BorderThickness="0"
                                  FontSize="14" Padding="5"/>
                 </Border>
-                <Button Content="Prijava" 
-                        Style="{StaticResource RoundedButton}" 
+                <Button x:Name="btnLogin" Content="Prijava" IsDefault="True"
+                        Style="{StaticResource RoundedButton}"
                         Click="Login_Click"/>
             </StackPanel>
         </Border>

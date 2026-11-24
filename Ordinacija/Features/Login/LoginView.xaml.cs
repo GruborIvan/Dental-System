@@ -26,6 +26,9 @@ namespace Ordinacija.Features.Login
 
         private async void Login_Click(object sender, RoutedEventArgs e)
         {
+            // Enter triggers this button too; a held or repeated Enter must not start a second login.
+            btnLogin.IsEnabled = false;
+
             try
             {
                 string username = txtUsername.Text.Trim();
@@ -50,6 +53,10 @@ namespace Ordinacija.Features.Login
             catch (SqlException ex)
             {
                 ErrorHandler.ShowDatabaseError(ex);
+            }
+            finally
+            {
+                btnLogin.IsEnabled = true;
             }
         }
     }
