@@ -21,7 +21,21 @@ namespace Ordinacija.Features.Login.Repository.Implementation
 
         public async Task<bool> AuthenticateUser(LoginCredentials loginCredentials)
         {
-            var dynamicConnectionString = $"Server={_server};Database={_database};User Id={loginCredentials.Username};Password={loginCredentials.Password};TrustServerCertificate=True;";
+            // An empty user name would make the connection use the Windows account of the PC instead of a SQL
+            // login, so "no user name" must never get as far as the server.
+            if (string.IsNullOrWhiteSpace(loginCredentials.Username))
+                return false;
+
+            // The values go in as values, never joined into text: a password with a semicolon, a quote or an
+            // equals sign is an ordinary password and cannot change the other settings of the connection.
+            var dynamicConnectionString = new SqlConnectionStringBuilder
+            {
+                DataSource = _server,
+                InitialCatalog = _database,
+                UserID = loginCredentials.Username,
+                Password = loginCredentials.Password ?? string.Empty,
+                TrustServerCertificate = true
+            }.ConnectionString;
 
             try
             {

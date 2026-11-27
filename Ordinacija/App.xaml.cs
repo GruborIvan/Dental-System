@@ -40,7 +40,10 @@ namespace Ordinacija
         public App()
         {
             // Create and build the host with DI services.
+            // The settings files are looked up next to the program, not in the folder the program was started
+            // from (a shortcut without a "start in" folder would otherwise start it from somewhere else).
             _host = Host.CreateDefaultBuilder()
+                .UseContentRoot(AppContext.BaseDirectory)
                 .ConfigureAppConfiguration((context, config) =>
                 {
                     // Real connection strings live in this untracked file and override appsettings.json.
@@ -70,9 +73,16 @@ namespace Ordinacija
 
         protected override void OnStartup(StartupEventArgs e)
         {
+            // WPF reads and writes dates and numbers in the boxes in US English unless told otherwise, so a date
+            // typed as 15.03.2026. would be refused. Use the regional settings of the PC, like the rest of Windows.
+            FrameworkElement.LanguageProperty.OverrideMetadata(
+                typeof(FrameworkElement),
+                new FrameworkPropertyMetadata(
+                    System.Windows.Markup.XmlLanguage.GetLanguage(System.Globalization.CultureInfo.CurrentCulture.IetfLanguageTag)));
+
             // Configure appsettings.json
             var builder = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory())
+                .SetBasePath(AppContext.BaseDirectory)
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
                 .AddJsonFile(LocalSettingsFile, optional: true, reloadOnChange: true);
 
@@ -81,9 +91,20 @@ namespace Ordinacija
             // Retrieve AutoMapper service
             Mapper = _host.Services.GetRequiredService<IMapper>();
 
-            // Get MainWindow and show
-            var loginWindow = _host.Services.GetRequiredService<LoginView>();
-            loginWindow.Show();
+#if DEBUG
+            // Only in Debug builds (never in the clinic package, which is a Release build): the UI tests start
+            // the real application against a throwaway database, where the SQL login cannot be used.
+            if (Environment.GetEnvironmentVariable("ORDINACIJA_UITEST_SKIP_LOGIN") == "1")
+            {
+                _host.Services.GetRequiredService<PatientsView>().Show();
+            }
+            else
+#endif
+            {
+                // Get MainWindow and show
+                var loginWindow = _host.Services.GetRequiredService<LoginView>();
+                loginWindow.Show();
+            }
 
             CleanupOldFiles(AppDomain.CurrentDomain.BaseDirectory, TimeSpan.FromDays(7));
 

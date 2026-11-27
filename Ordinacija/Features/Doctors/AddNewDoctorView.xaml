@@ -23,13 +23,13 @@
         <StackPanel Grid.Row="1" Margin="0 20 0 20">
             <TextBlock Text="Ime*" Foreground="#555" Margin="0 0 8 0"/>
             <Border Background="White" CornerRadius="8" BorderBrush="#DDD" BorderThickness="1">
-                <TextBox Height="40" Padding="8" BorderThickness="0" Text="{Binding CurrentDoctor.FirstName}"/>
+                <TextBox AutomationProperties.AutomationId="FirstNameBox" Height="40" Padding="8" BorderThickness="0" Text="{Binding CurrentDoctor.FirstName}"/>
             </Border>
             <TextBlock Height="20"/>
 
             <TextBlock Text="Prezime*" Foreground="#555" Margin="0 0 8 0"/>
             <Border Background="White" CornerRadius="8" BorderBrush="#DDD" BorderThickness="1">
-                <TextBox Height="40" Padding="8" BorderThickness="0" Text="{Binding CurrentDoctor.LastName}"/>
+                <TextBox AutomationProperties.AutomationId="LastNameBox" Height="40" Padding="8" BorderThickness="0" Text="{Binding CurrentDoctor.LastName}"/>
             </Border>
             <TextBlock Height="20"/>
 
@@ -101,7 +101,7 @@ ToolTip="Unesite dan (01-31)" Padding="0" VerticalContentAlignment="Center"/>
 
             <TextBlock Text="Telefon" Foreground="#555" Margin="0 0 8 0"/>
             <Border Background="White" CornerRadius="8" BorderBrush="#DDD" BorderThickness="1">
-                <TextBox Height="40" Padding="8" BorderThickness="0" Text="{Binding CurrentDoctor.PhoneNo}"/>
+                <TextBox AutomationProperties.AutomationId="PhoneBox" Height="40" Padding="8" BorderThickness="0" Text="{Binding CurrentDoctor.PhoneNo}"/>
             </Border>
         </StackPanel>
 

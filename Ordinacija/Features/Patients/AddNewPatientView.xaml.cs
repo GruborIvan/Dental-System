@@ -61,11 +61,33 @@ namespace Ordinacija.Features.Patients
             return ChangeDetection.HasChanged(_baseline, CurrentSnapshot());
         }
 
+        // Set as soon as the data is in the database: from then on the form only closes, it never saves again.
+        private bool _saved;
+
         private async void ConfirmButton_Click(object sender, RoutedEventArgs e)
         {
+            // Already saving (a second click, or Enter pressed twice): ignore.
+            if (_saved || !ConfirmButton.IsEnabled)
+                return;
+
             if (!ValidatePatientEntry())
                 return;
 
+            // A second click while the first save is still running must not save the patient twice.
+            ConfirmButton.IsEnabled = false;
+            try
+            {
+                await SaveAndClose();
+            }
+            finally
+            {
+                if (!_saved)
+                    ConfirmButton.IsEnabled = true;
+            }
+        }
+
+        private async Task SaveAndClose()
+        {
             try
             {
                 await (
@@ -78,6 +100,8 @@ namespace Ordinacija.Features.Patients
                 ErrorHandler.ShowDatabaseError(ex);
                 return;
             }
+
+            _saved = true;
 
             // The patient is saved at this point. A failed reload must not leave the form open,
             // because confirming again would insert the same patient twice.

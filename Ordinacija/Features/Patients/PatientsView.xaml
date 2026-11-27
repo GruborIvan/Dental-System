@@ -58,7 +58,7 @@
                         <!-- Icon -->
                     </Grid.ColumnDefinitions>
 
-                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                    <TextBox AutomationProperties.AutomationId="SearchTextBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                              Foreground="Black"
                              FontSize="18"
                              Padding="12,0,12,0"
@@ -225,7 +225,7 @@
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
 
                                         <!-- Edit Patient Button -->
-                                        <Button Padding="8"
+                                        <Button AutomationProperties.AutomationId="EditPatientButton" Padding="8"
                                                 Background="Transparent"
                                                 BorderBrush="Transparent"
                                                 Cursor="Hand"
@@ -256,7 +256,7 @@
                                         </Button>
 
                                         <!-- Medical Reports Button -->
-                                        <Button Padding="8"
+                                        <Button AutomationProperties.AutomationId="OpenReportsButton" Padding="8"
                                                 Background="Transparent"
                                                 BorderBrush="Transparent"
                                                 Cursor="Hand"

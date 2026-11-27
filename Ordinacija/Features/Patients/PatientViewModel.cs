@@ -20,7 +20,8 @@ namespace Ordinacija.Features.Patients
         public ICommand SearchCommand { get; }
 
         /// <summary>
-        /// What the user typed. Nothing happens until Enter or "Pretraži".
+        /// What the user typed. Searching waits for Enter or "Pretraži", except that emptying the box
+        /// brings the full list back (otherwise the old filter would stay on screen with nothing saying so).
         /// </summary>
         public string SearchText
         {
@@ -29,6 +30,9 @@ namespace Ordinacija.Features.Patients
             {
                 _searchText = value;
                 OnPropertyChanged();
+
+                if (string.IsNullOrWhiteSpace(value) && !string.IsNullOrWhiteSpace(_appliedSearch))
+                    ErrorHandler.ObserveErrors(Load(string.Empty));
             }
         }
 

@@ -103,6 +103,55 @@ namespace Ordinacija.Tests.Repositories
                 new { id, fullName, birthDate, supplier });
         }
 
+        public async Task<List<T>> Query<T>(string sql, object? parameters = null)
+        {
+            await using var connection = Open();
+            return (await connection.QueryAsync<T>(sql, parameters)).ToList();
+        }
+
+        public async Task SeedPatient(string id, string first, string last, string birthDate = "1980-01-01",
+            string address = "", string phone = "")
+        {
+            await using var connection = Open();
+            await connection.ExecuteAsync(
+                @"INSERT INTO dbo.THE_SetSubj (acSubject, acName2, AdBirthDate, acAddress, acFieldSC, acFieldSF, acFieldSI, acSupplier)
+                  VALUES (@id, @name, @birthDate, @address, @phone, 0, 0, 'F')",
+                new { id, name = first + " " + last, birthDate, address, phone });
+        }
+
+        /// <summary>Adds many patients at once (for the speed tests).</summary>
+        public async Task SeedManyPatients(int count, int firstNumber)
+        {
+            await using var connection = Open();
+            var rows = Enumerable.Range(0, count).Select(i => new
+            {
+                id = (firstNumber + i).ToString("D6"),
+                name = $"Ime{i:D4} Prezime{i % 50:D2}",
+                birthDate = "1990-01-01"
+            });
+            await connection.ExecuteAsync(
+                @"INSERT INTO dbo.THE_SetSubj (acSubject, acName2, AdBirthDate, acFieldSF, acFieldSI, acSupplier)
+                  VALUES (@id, @name, @birthDate, 0, 0, 'F')", rows);
+        }
+
+        public async Task SeedReport(string id, string patientId, string doctorId, DateTime date,
+            string anamneza = "Anamneza", string dg = "Dijagnoza", string th = "Terapija",
+            string control = "Kontrola", string description = "Opis")
+        {
+            await using var connection = Open();
+            await connection.ExecuteAsync(
+                @"INSERT INTO dbo._css_Nalaz (acNalaz, acSubject, adDate, acDescription, acDG, acTH, acKontrola, acLekar, Anamneza)
+                  VALUES (@id, @patientId, @date, @description, @dg, @th, @control, @doctorId, @anamneza)",
+                new { id, patientId, doctorId, date, anamneza, dg, th, control, description });
+        }
+
+        public async Task SeedSchema(string name, string value)
+        {
+            await using var connection = Open();
+            await connection.ExecuteAsync(
+                "INSERT INTO dbo.SchemaTable (SchemaName, SchemaValue) VALUES (@name, @value)", new { name, value });
+        }
+
         public async Task<int> CountReports()
         {
             await using var connection = Open();

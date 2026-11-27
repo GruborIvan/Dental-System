@@ -32,13 +32,13 @@
                 <TextBlock Text="Ime*" Foreground="#34495E" Margin="0 0 8 0" FontWeight="SemiBold" FontSize="20"/>
                 <Border Background="White" CornerRadius="8" BorderBrush="#BDC3C7" BorderThickness="1" 
                     Padding="5" Effect="{StaticResource ShadowEffect}">
-                    <TextBox Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.FirstName}" FontSize="18"/>
+                    <TextBox AutomationProperties.AutomationId="FirstNameBox" Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.FirstName}" FontSize="18"/>
                 </Border>
 
                 <TextBlock Text="Prezime*" Foreground="#34495E" Margin="0 30 8 0" FontWeight="SemiBold" FontSize="20"/>
                 <Border Background="White" CornerRadius="8" BorderBrush="#BDC3C7" BorderThickness="1" 
                     Padding="5" Effect="{StaticResource ShadowEffect}">
-                    <TextBox Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.LastName}" FontSize="18"/>
+                    <TextBox AutomationProperties.AutomationId="LastNameBox" Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.LastName}" FontSize="18"/>
                 </Border>
 
                 <TextBlock Text="Datum rođenja*" Foreground="#34495E" Margin="0 30 8 0" FontWeight="SemiBold" FontSize="20"/>
@@ -103,19 +103,19 @@
                 <TextBlock Text="Mesto rođenja" Foreground="#34495E" Margin="0 30 8 0" FontWeight="SemiBold" FontSize="20"/>
                 <Border Background="White" CornerRadius="8" BorderBrush="#BDC3C7" BorderThickness="1" 
                     Padding="5" Effect="{StaticResource ShadowEffect}">
-                    <TextBox Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.PlaceOfBirth}" FontSize="18"/>
+                    <TextBox AutomationProperties.AutomationId="PlaceOfBirthBox" Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.PlaceOfBirth}" FontSize="18"/>
                 </Border>
 
                 <TextBlock Text="Adresa" Foreground="#34495E" Margin="0 30 8 0" FontWeight="SemiBold" FontSize="20"/>
                 <Border Background="White" CornerRadius="8" BorderBrush="#BDC3C7" BorderThickness="1" 
                     Padding="5" Effect="{StaticResource ShadowEffect}">
-                    <TextBox Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.Address}" FontSize="18"/>
+                    <TextBox AutomationProperties.AutomationId="AddressBox" Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.Address}" FontSize="18"/>
                 </Border>
 
                 <TextBlock Text="Telefon" Foreground="#34495E" Margin="0 30 8 0" FontWeight="SemiBold" FontSize="20"/>
                 <Border Background="White" CornerRadius="8" BorderBrush="#BDC3C7" BorderThickness="1" 
                     Padding="5" Effect="{StaticResource ShadowEffect}">
-                    <TextBox Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.PhoneNo}" FontSize="18"/>
+                    <TextBox AutomationProperties.AutomationId="PhoneBox" Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.PhoneNo}" FontSize="18"/>
                 </Border>
             </StackPanel>
 
@@ -123,19 +123,19 @@
                 <TextBlock Text="Ime Oca" Foreground="#34495E" Margin="0 0 8 0" FontWeight="SemiBold" FontSize="20"/>
                 <Border Background="White" CornerRadius="8" BorderBrush="#BDC3C7" BorderThickness="1" 
                     Padding="5" Effect="{StaticResource ShadowEffect}">
-                    <TextBox Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.FathersName}" FontSize="18"/>
+                    <TextBox AutomationProperties.AutomationId="FathersNameBox" Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.FathersName}" FontSize="18"/>
                 </Border>
 
                 <TextBlock Text="Zanimanje Oca" Foreground="#34495E" Margin="0 30 8 0" FontWeight="SemiBold" FontSize="20"/>
                 <Border Background="White" CornerRadius="8" BorderBrush="#BDC3C7" BorderThickness="1" 
                     Padding="5" Effect="{StaticResource ShadowEffect}">
-                    <TextBox Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.FathersOccupation}" FontSize="18"/>
+                    <TextBox AutomationProperties.AutomationId="FathersOccupationBox" Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.FathersOccupation}" FontSize="18"/>
                 </Border>
 
                 <TextBlock Text="Godina rođenja Oca" Foreground="#34495E" Margin="0 30 8 0" FontWeight="SemiBold" FontSize="20"/>
                 <Border Background="White" CornerRadius="8" BorderBrush="#BDC3C7" BorderThickness="1" 
                     Padding="5" Effect="{StaticResource ShadowEffect}">
-                    <TextBox Height="50" Padding="8" BorderThickness="0" 
+                    <TextBox AutomationProperties.AutomationId="FathersYearBox" Height="50" Padding="8" BorderThickness="0" 
                              Text="{Binding CurrentPatient.YearOfFathersBirth}" FontSize="18"
                              PreviewTextInput="NumberValidationTextBox"/>
                 </Border>
@@ -143,19 +143,19 @@
                 <TextBlock Text="Ime Majke" Foreground="#34495E" Margin="0 30 8 0" FontWeight="SemiBold" FontSize="20"/>
                 <Border Background="White" CornerRadius="8" BorderBrush="#BDC3C7" BorderThickness="1" 
                     Padding="5" Effect="{StaticResource ShadowEffect}">
-                    <TextBox Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.MothersName}" FontSize="18"/>
+                    <TextBox AutomationProperties.AutomationId="MothersNameBox" Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.MothersName}" FontSize="18"/>
                 </Border>
 
                 <TextBlock Text="Zanimanje Majke" Foreground="#34495E" Margin="0 30 8 0" FontWeight="SemiBold" FontSize="20"/>
                 <Border Background="White" CornerRadius="8" BorderBrush="#BDC3C7" BorderThickness="1" 
                     Padding="5" Effect="{StaticResource ShadowEffect}">
-                    <TextBox Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.MothersOccupation}" FontSize="18"/>
+                    <TextBox AutomationProperties.AutomationId="MothersOccupationBox" Height="50" Padding="8" BorderThickness="0" Text="{Binding CurrentPatient.MothersOccupation}" FontSize="18"/>
                 </Border>
 
                 <TextBlock Text="Godina rođenja Majke" Foreground="#34495E" Margin="0 30 8 0" FontWeight="SemiBold" FontSize="20"/>
                 <Border Background="White" CornerRadius="8" BorderBrush="#BDC3C7" BorderThickness="1" 
                     Padding="5" Effect="{StaticResource ShadowEffect}">
-                    <TextBox Height="50" Padding="8" BorderThickness="0" 
+                    <TextBox AutomationProperties.AutomationId="MothersYearBox" Height="50" Padding="8" BorderThickness="0" 
                              Text="{Binding CurrentPatient.YearOfMothersBirth}" FontSize="18"
                              PreviewTextInput="NumberValidationTextBox"/>
                 </Border>

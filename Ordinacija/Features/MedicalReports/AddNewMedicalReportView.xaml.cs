@@ -219,6 +219,11 @@ namespace Ordinacija.Features.MedicalReports
                 {
                     CurrentMedicalReport = new MedicalReport();
                     Anamneza.Text = await _schemaRepository.GetTemplateSchemaByKey("UZ ABDOMENA I BUBREGA");
+
+                    // The box was filled by the program, not typed in: hand the text to the report now, otherwise it
+                    // would only reach it when the user clicked into the box, and an untouched template would be
+                    // reported as "anamneza missing".
+                    Anamneza.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
                     _baseline = CurrentSnapshot();
                 }
                 catch (SqlException ex)
@@ -238,11 +243,33 @@ namespace Ordinacija.Features.MedicalReports
             }
         }
 
+        // Set as soon as the data is in the database: from then on the form only closes, it never saves again.
+        private bool _saved;
+
         private async void ConfirmCreateMedicalReportButton_Click(object sender, RoutedEventArgs e)
         {
+            // Already saving (a second click, or Enter pressed twice): ignore.
+            if (_saved || !ConfirmCreateMedicalReportButton.IsEnabled)
+                return;
+
             if (!ValidateMedicalReportEntry())
                 return;
 
+            // A second click while the first save is still running must not save the report twice.
+            ConfirmCreateMedicalReportButton.IsEnabled = false;
+            try
+            {
+                await SaveAndClose();
+            }
+            finally
+            {
+                if (!_saved)
+                    ConfirmCreateMedicalReportButton.IsEnabled = true;
+            }
+        }
+
+        private async Task SaveAndClose()
+        {
             _currentlySelectedDoctorId = GetDoctorIdForDoctorName(DoctorComboBox.Text);
 
             if (_currentlySelectedDoctorId == string.Empty)
@@ -267,6 +294,8 @@ namespace Ordinacija.Features.MedicalReports
                 ErrorHandler.ShowDatabaseError(ex);
                 return;
             }
+
+            _saved = true;
 
             // The report is saved at this point. Whatever happens below (reload or printing fails),
             // the form must close, because confirming again would insert the same report twice.

@@ -12,7 +12,13 @@ dotnet build Ordinacija.sln
 dotnet run --project Ordinacija/Ordinacija.csproj
 ```
 
-No test projects exist in this solution.
+Tests live in `Ordinacija.Tests` (xUnit): logic tests, repository tests on a throwaway LocalDB database, and screen
+tests that drive the real program with FlaUI. See `Ordinacija.Tests/README.md` before running the screen tests: they take
+over the keyboard and need an unlocked screen.
+
+```bash
+dotnet test Ordinacija.sln
+```
 
 ## Architecture
 
