@@ -1,6 +1,6 @@
-﻿using AutoMapper;
-using Dapper;
+﻿using Dapper;
 using Microsoft.Extensions.Configuration;
+using Ordinacija.Extensions;
 using Ordinacija.Features.MedicalReports.Models;
 using System.Data.Common;
 using Microsoft.Data.SqlClient;
@@ -10,12 +10,10 @@ namespace Ordinacija.Features.MedicalReports.Repository.Implementations
     public class MedicalReportRepository : IMedicalReportRepository
     {
         private readonly string _connectionString;
-        private readonly IMapper _mapper;
 
-        public MedicalReportRepository(IConfiguration configuration, IMapper mapper)
+        public MedicalReportRepository(IConfiguration configuration)
         {
             _connectionString = configuration.GetConnectionString("PantheonDB") ?? throw new ArgumentNullException(nameof(configuration));
-            _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
         }
 
         public async Task<IEnumerable<MedicalReport>> GetMedicalReportsForPatient(string patientId)
@@ -34,7 +32,7 @@ namespace Ordinacija.Features.MedicalReports.Repository.Implementations
 
             var medicalReportsDbos = (await connection.QueryAsync<MedicalReportDbo>(query, new { AcSubject = patientId })).ToList();
 
-            return _mapper.Map<IEnumerable<MedicalReport>>(medicalReportsDbos);
+            return medicalReportsDbos.Select(r => r.ToReport()).ToList();
         }
 
         public async Task InsertMedicalReport(MedicalReport medicalReport)
@@ -45,7 +43,7 @@ namespace Ordinacija.Features.MedicalReports.Repository.Implementations
 
             try
             {
-                var medicalReportDbo = _mapper.Map<MedicalReportDbo>(medicalReport);
+                var medicalReportDbo = medicalReport.ToDbo();
                 medicalReportDbo.AcNalaz = await GenerateNextNalazId(transaction, connection);
 
                 const string query = @"
@@ -66,7 +64,7 @@ namespace Ordinacija.Features.MedicalReports.Repository.Implementations
 
         public async Task UpdateMedicalReport(MedicalReport medicalReport)
         {
-            var medicalReportDbo = _mapper.Map<MedicalReportDbo>(medicalReport);
+            var medicalReportDbo = medicalReport.ToDbo();
 
             const string query = @"
                 UPDATE _css_Nalaz

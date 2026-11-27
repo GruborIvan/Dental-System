@@ -17,7 +17,7 @@ namespace Ordinacija.Tests.Repositories
         public MedicalReportRepositoryTests(TestDatabase db)
         {
             _db = db;
-            _repository = new MedicalReportRepository(db.Configuration, db.Mapper);
+            _repository = new MedicalReportRepository(db.Configuration);
         }
 
         public async Task InitializeAsync()

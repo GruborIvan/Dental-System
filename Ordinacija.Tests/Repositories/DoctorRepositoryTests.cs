@@ -12,7 +12,7 @@ namespace Ordinacija.Tests.Repositories
         public DoctorRepositoryTests(TestDatabase db)
         {
             _db = db;
-            _repository = new DoctorRepository(db.Configuration, db.Mapper);
+            _repository = new DoctorRepository(db.Configuration);
         }
 
         public Task InitializeAsync() => _db.ResetAsync();

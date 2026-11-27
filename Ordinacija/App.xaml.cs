@@ -6,7 +6,6 @@ using System.IO;
 using System.Windows;
 using Microsoft.Extensions.Hosting;
 using Ordinacija.Features.Patients.Repository;
-using AutoMapper;
 using Ordinacija.Extensions;
 using Ordinacija.Features.Login;
 using Ordinacija.Features.MedicalReports;
@@ -34,7 +33,6 @@ namespace Ordinacija
         private const string LocalSettingsFile = "appsettings.Local.json";
 
         private readonly IHost _host;
-        public static IMapper Mapper { get; private set; }
         public static IConfiguration Configuration { get; private set; }
 
         public App()
@@ -88,9 +86,6 @@ namespace Ordinacija
 
             Configuration = builder.Build();
 
-            // Retrieve AutoMapper service
-            Mapper = _host.Services.GetRequiredService<IMapper>();
-
 #if DEBUG
             // Only in Debug builds (never in the clinic package, which is a Release build): the UI tests start
             // the real application against a throwaway database, where the SQL login cannot be used.
@@ -113,9 +108,6 @@ namespace Ordinacija
 
         private void ConfigureServices(IServiceCollection services)
         {
-            // Register AutoMapper with the correct namespace
-            services.AddAutoMapper(cfg => cfg.AddProfile<MappingProfile>(), typeof(App));
-
             // Register services
             services.AddSingleton<IPatientService, PatientService>();
             services.AddSingleton<IPatientRepository, PatientRepository>();

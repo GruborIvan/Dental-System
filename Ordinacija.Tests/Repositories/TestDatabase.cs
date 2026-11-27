@@ -1,5 +1,4 @@
 using System.IO;
-using AutoMapper;
 using Dapper;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
@@ -28,7 +27,6 @@ namespace Ordinacija.Tests.Repositories
 
         public string ConnectionString { get; }
         public IConfiguration Configuration { get; }
-        public IMapper Mapper { get; }
 
         public TestDatabase()
         {
@@ -43,9 +41,6 @@ namespace Ordinacija.Tests.Repositories
             Configuration = new ConfigurationBuilder()
                 .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:PantheonDB"] = ConnectionString })
                 .Build();
-
-            Mapper = new MapperConfiguration(cfg => cfg.AddProfile<MappingProfile>(), NullLoggerFactory.Instance)
-                .CreateMapper();
         }
 
         public async Task InitializeAsync()

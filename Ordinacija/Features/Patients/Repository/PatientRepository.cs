@@ -1,6 +1,6 @@
-﻿using AutoMapper;
-using Dapper;
+﻿using Dapper;
 using Microsoft.Extensions.Configuration;
+using Ordinacija.Extensions;
 using Ordinacija.Features.Patients.Models;
 using Microsoft.Data.SqlClient;
 
@@ -9,12 +9,10 @@ namespace Ordinacija.Features.Patients.Repository
     public class PatientRepository : IPatientRepository
     {
         private readonly string _connectionString;
-        private readonly IMapper _mapper;
 
-        public PatientRepository(IConfiguration configuration, IMapper mapper)
+        public PatientRepository(IConfiguration configuration)
         {
             _connectionString = configuration.GetConnectionString("PantheonDB") ?? throw new ArgumentNullException(nameof(configuration));
-            _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
         }
 
         public async Task<IEnumerable<Patient>> GetAllPatients()
@@ -26,7 +24,7 @@ namespace Ordinacija.Features.Patients.Repository
 
             using var connection = CreateConnection();
             var patients = await connection.QueryAsync<PatientDbo>(query);
-            return _mapper.Map<List<Patient>>(patients);
+            return patients.Select(p => p.ToPatient()).ToList();
         }
 
         public async Task InsertPatient(Patient patient)
@@ -42,7 +40,7 @@ namespace Ordinacija.Features.Patients.Repository
                     VALUES (@AcSubject, @AcName2, @AcAddress, @AdBirthDate, @AcFieldSA, @AcFieldSC, @AcFieldSD, @AcFieldSE, @AcFieldSF, @AcFieldSG, @AcFieldSH, @AcFieldSI, 'F')
                 ";
 
-                var patientDbo = _mapper.Map<PatientDbo>(patient);
+                var patientDbo = patient.ToDbo();
                 patientDbo.AcSubject = await GenerateNextPatientId(transaction, connection);
 
                 await connection.ExecuteAsync(sql, patientDbo, transaction);
@@ -57,7 +55,7 @@ namespace Ordinacija.Features.Patients.Repository
 
         public async Task UpdatePatient(Patient patient)
         {
-            var patientDbo = _mapper.Map<PatientDbo>(patient);
+            var patientDbo = patient.ToDbo();
 
             const string sql = @"
             UPDATE tHE_SetSubj

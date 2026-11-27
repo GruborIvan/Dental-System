@@ -1,6 +1,6 @@
-﻿using AutoMapper;
-using Dapper;
+﻿using Dapper;
 using Microsoft.Extensions.Configuration;
+using Ordinacija.Extensions;
 using Ordinacija.Features.Doctors.Models;
 using Microsoft.Data.SqlClient;
 
@@ -9,12 +9,10 @@ namespace Ordinacija.Features.Doctors.Repository.Implementation
     public class DoctorRepository : IDoctorRepository
     {
         private readonly string _connectionString;
-        private readonly IMapper _mapper;
 
-        public DoctorRepository(IConfiguration configuration, IMapper mapper)
+        public DoctorRepository(IConfiguration configuration)
         {
             _connectionString = configuration.GetConnectionString("PantheonDB") ?? throw new ArgumentNullException(nameof(configuration));
-            _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
         }
 
         public async Task<IEnumerable<Doctor>> GetAllDoctors()
@@ -29,13 +27,13 @@ namespace Ordinacija.Features.Doctors.Repository.Implementation
                          ";
 
             var doctorsDbo = await connection.QueryAsync<DoctorDbo>(query);
-            return _mapper.Map<List<Doctor>>(doctorsDbo);
+            return doctorsDbo.Select(d => d.ToDoctor()).ToList();
         }
 
 
         public async Task InsertDoctor(Doctor doctor)
         {
-            var doctorDbo = _mapper.Map<DoctorDbo>(doctor);
+            var doctorDbo = doctor.ToDbo();
 
             var sql = @"
                 INSERT INTO tHE_SetSubj (AcSubject, AcName2, AdBirthDate, AcFieldSC, AcSupplier) 
@@ -55,7 +53,7 @@ namespace Ordinacija.Features.Doctors.Repository.Implementation
 
         public async Task UpdateDoctor(Doctor doctor)
         {
-            var doctorDbo = _mapper.Map<DoctorDbo>(doctor);
+            var doctorDbo = doctor.ToDbo();
 
             var sql = @"
                 UPDATE tHE_SetSubj
