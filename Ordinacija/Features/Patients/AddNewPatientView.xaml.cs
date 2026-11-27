@@ -119,8 +119,8 @@ namespace Ordinacija.Features.Patients
 
         private void PonistiButton_Click(object sender, RoutedEventArgs e)
         {
-            // Editing an existing patient: nothing changed means nothing to ask about.
-            if (_isEditMode && !HasUnsavedChanges())
+            // Nothing entered or changed (new or existing patient) means nothing to ask about.
+            if (!HasUnsavedChanges())
             {
                 this.Close();
                 return;

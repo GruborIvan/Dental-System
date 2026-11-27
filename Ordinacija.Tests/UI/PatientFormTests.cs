@@ -318,7 +318,7 @@ namespace Ordinacija.Tests.UI
         // ---------- cancelling
 
         [Fact]
-        public async Task CancellingTheNewPatientForm_AlwaysAsks_AndNoKeepsTheForm()
+        public async Task CancellingTheNewPatientFormAfterTyping_Asks_AndNoKeepsTheForm()
         {
             var form = OpenAddForm(Start());
             Fill(form, first: "Nešto");
@@ -332,9 +332,35 @@ namespace Ordinacija.Tests.UI
         }
 
         [Fact]
-        public async Task CancellingAnUntouchedNewPatientForm_StillAsks()
+        public async Task CancellingAnUntouchedNewPatientForm_ClosesWithoutAsking()
         {
             var form = OpenAddForm(Start());
+
+            form.Press("PonistiButton");
+
+            Assert.True(App.WaitUntilClosed(NewPatientTitle));
+            Assert.False(App.IsWindowOpen("Confirm Exit"));
+        }
+
+        [Fact]
+        public async Task CancellingANewPatientFormWhereTheTextWasTypedAndThenErased_ClosesWithoutAsking()
+        {
+            var form = OpenAddForm(Start());
+            Fill(form, first: "Nešto", day: "5");
+            form.Find("FirstNameBox").Paste("");
+            form.Find("DayTextBox").Paste("");
+
+            form.Press("PonistiButton");
+
+            Assert.True(App.WaitUntilClosed(NewPatientTitle));
+            Assert.False(App.IsWindowOpen("Confirm Exit"));
+        }
+
+        [Fact]
+        public async Task CancellingANewPatientFormWithOnlyTheBirthYearTyped_Asks()
+        {
+            var form = OpenAddForm(Start());
+            Fill(form, year: "2000");
 
             form.Press("PonistiButton");
 
